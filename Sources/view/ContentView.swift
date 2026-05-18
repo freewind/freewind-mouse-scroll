@@ -18,6 +18,14 @@ struct ContentView: View {
                 )
             )
 
+            Toggle(
+                "开机自动启动",
+                isOn: Binding(
+                    get: { model.launchAtLoginEnabled },
+                    set: { model.setLaunchAtLogin($0) }
+                )
+            )
+
             Text(model.statusText)
                 .font(.headline)
 
@@ -26,9 +34,14 @@ struct ContentView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
 
+            Text(model.launchAtLoginHint)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
             Spacer(minLength: 0)
         }
         .padding(20)
-        .frame(width: 420, height: 180)
+        .frame(width: 420, height: 240)
     }
 }
