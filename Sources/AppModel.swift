@@ -34,7 +34,7 @@ final class AppModel {
         if isReversed, !isRunning {
             return "已获权限，但系统滚轮监听没挂上。"
         }
-        return "关闭窗口后，反转立即失效。"
+        return "退出 app 后，反转立即失效。关闭窗口不影响。"
     }
 
     func launch() {
