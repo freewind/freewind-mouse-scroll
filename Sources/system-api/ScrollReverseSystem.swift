@@ -2,25 +2,25 @@ import ApplicationServices
 import CoreFoundation
 import Foundation
 
-final class ScrollReverseSystemApi {
+final class ScrollReverseSystem {
     private var eventTap: CFMachPort?
     private var runLoopSource: CFRunLoopSource?
     private var isEnabled = false
 
-    func setEnabled(_ enabled: Bool) {
+    func setEnabled(_ enabled: Bool) -> Bool {
         isEnabled = enabled
 
         guard enabled else {
             disableTap()
-            return
+            return false
         }
 
         if let eventTap {
             CGEvent.tapEnable(tap: eventTap, enable: true)
-            return
+            return true
         }
 
-        createTapIfNeeded()
+        return createTapIfNeeded()
     }
 
     func tearDown() {
@@ -37,9 +37,9 @@ final class ScrollReverseSystemApi {
         }
     }
 
-    private func createTapIfNeeded() {
+    private func createTapIfNeeded() -> Bool {
         guard eventTap == nil else {
-            return
+            return true
         }
 
         let mask = CGEventMask(1 << CGEventType.scrollWheel.rawValue)
@@ -48,7 +48,7 @@ final class ScrollReverseSystemApi {
                 return Unmanaged.passUnretained(event)
             }
 
-            let api = Unmanaged<ScrollReverseSystemApi>
+            let api = Unmanaged<ScrollReverseSystem>
                 .fromOpaque(userInfo)
                 .takeUnretainedValue()
 
@@ -56,14 +56,14 @@ final class ScrollReverseSystemApi {
         }
 
         guard let tap = CGEvent.tapCreate(
-            tap: .cghidEventTap,
+            tap: .cgSessionEventTap,
             place: .headInsertEventTap,
             options: .defaultTap,
             eventsOfInterest: mask,
             callback: callback,
             userInfo: Unmanaged.passUnretained(self).toOpaque()
         ) else {
-            return
+            return false
         }
 
         let source = CFMachPortCreateRunLoopSource(kCFAllocatorDefault, tap, 0)
@@ -72,6 +72,7 @@ final class ScrollReverseSystemApi {
 
         eventTap = tap
         runLoopSource = source
+        return true
     }
 
     private func disableTap() {

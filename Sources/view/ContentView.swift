@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ContentView: View {
-    @Bindable var store: AppStore
+    @Bindable var model: AppModel
     let onToggleReverse: (Bool) -> Void
 
     var body: some View {
@@ -13,15 +13,15 @@ struct ContentView: View {
             Toggle(
                 "反转上下滚动",
                 isOn: Binding(
-                    get: { store.isReversed },
+                    get: { model.isReversed },
                     set: { onToggleReverse($0) }
                 )
             )
 
-            Text(store.statusText)
+            Text(model.statusText)
                 .font(.headline)
 
-            Text(store.hintText)
+            Text(model.hintText)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

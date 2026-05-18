@@ -3,17 +3,16 @@ import SwiftUI
 
 @MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    private let store = AppStore()
-    private lazy var handler = AppHandler(store: store)
+    private let model = AppModel()
     private var window: NSWindow?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        handler.launch()
+        model.launch()
         createWindow()
     }
 
     func applicationDidBecomeActive(_ notification: Notification) {
-        handler.refreshPermission()
+        model.refreshPermission()
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -21,14 +20,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationWillTerminate(_ notification: Notification) {
-        handler.tearDown()
+        model.tearDown()
     }
 
     private func createWindow() {
         let rootView = ContentView(
-            store: store,
+            model: model,
             onToggleReverse: { [weak self] isReversed in
-                self?.handler.setReversed(isReversed)
+                self?.model.setReversed(isReversed)
             }
         )
 
